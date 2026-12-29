@@ -336,7 +336,7 @@
       <h1>octra is universal encrypted compute for <span>blockchain, ai and apps</span></h1>
       <div class="status-bar">
         <div class="pulse-dot"></div>
-        <span id="status-badge">DEVNET CONSENSUS • OPERATIONAL</span>
+        <span id="status-badge">MAINNET OBSERVER • STARTING</span>
       </div>
     </div>
 
@@ -362,7 +362,7 @@
 
     <!-- Validator Public Address Card -->
     <div class="address-card">
-      <div class="card-label">Validator Public Address (Devnet)</div>
+      <div class="card-label">Node Public Address (Mainnet)</div>
       <div class="address-wrapper">
         <span class="address-text" id="validator-address">Loading local node address...</span>
         <button class="copy-btn" onclick="copyAddress('validator-address', this)">Copy</button>
@@ -415,10 +415,15 @@
           document.getElementById('epoch-counter').innerText = `#${data.epoch}`;
         } else if (data.current_epoch !== undefined) {
           document.getElementById('epoch-counter').innerText = `#${data.current_epoch}`;
+        } else if (data.head_epoch !== undefined) {
+          document.getElementById('epoch-counter').innerText = `#${data.head_epoch}`;
+        } else if (data.detail) {
+          document.getElementById('epoch-counter').innerText = 'Syncing...';
         }
 
         if (data.status) {
           document.getElementById('node-status').innerText = data.status.toUpperCase();
+          document.getElementById('status-badge').innerText = `MAINNET OBSERVER • ${data.status.toUpperCase()}`;
         }
 
         if (data.wallet_address || data.address || data.account || data.validator) {

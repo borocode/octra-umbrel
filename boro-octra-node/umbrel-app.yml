@@ -1,21 +1,21 @@
 manifestVersion: 1
 id: boro-octra-node
 name: Octra Lite Node
-tagline: Sovereign FHE Consensus Validator & Telemetry Dashboard
+tagline: Sovereign FHE Consensus Observer & Telemetry Dashboard
 category: Crypto
-version: "1.1.2"
+version: "1.2.0"
 port: 8098
 icon: https://raw.githubusercontent.com/borocode/octra-umbrel/main/boro-octra-node/icon.svg
 description: >-
-  Octra is a breakthrough Layer 1 blockchain powered by Hypergraph Fully Homomorphic Encryption (HFHE) enabling private smart contracts and encrypted compute at scale.
+  Octra is a Layer 1 blockchain powered by Hypergraph Fully Homomorphic Encryption (HFHE) enabling private smart contracts and encrypted compute at scale.
 
-  The Octra Lite Node app for Umbrel allows you to run a sovereign observer and validator node directly on your private server:
+  The Octra Lite Node app for Umbrel runs a sovereign observer node on Octra mainnet directly on your private server:
 
-  🔵 Consensus Validation: Connects directly to Octra Devnet (octra-devnet-9871-cluster), benchmarking confidential FHE circuits and validating live epochs.
+  Observer sync: Follows Octra mainnet (octra-mainnet), executes transactions, and serves a local RPC without joining the validator set.
 
-  📊 Real-time Telemetry: Live web dashboard displaying active epochs, engine status, peer metrics, and JSON RPC streaming.
+  Real-time telemetry: Live web dashboard displaying the local head, engine status, and node telemetry.
 
-  🔒 Self-Healing Persistence: Automated state-sync and store healing ensure 24/7 autonomous uptime.
+  Mainnet snapshot bootstrap: On first start the app downloads and verifies the official mainnet snapshot before the observer starts.
 developer: Octra Labs
 website: https://octra.org
 submitter: Boro Labs
@@ -24,7 +24,9 @@ repo: https://github.com/octra-labs/lite_node
 support: https://t.me/octranetwork
 gallery: []
 releaseNotes: >-
-  Version 1.1.2: Update lite node with upstream changes including peer proved lag process exit, separate quorum count floor, segment range reads, and signed snapshot reads in upgrade tooling.
+  Version 1.2.0: Follow the current Octra lite node on the mainnet branch. The previous app built the Devnet node from the main branch. This upgrade switches the observer to octra-mainnet, pins lite_node ce9cef504b9a40c9aa81ffcd70894bdc893fc9d4 and webcli 8788a535dee2b717ce99fd54def45c2f137bb197, and builds with Rust 1.88.0.
+
+  Upgrade notes: existing Devnet data under /var/lib/octra/devnet is left in place and is not reused. Mainnet stores chain state in /var/lib/octra/data and creates a new wallet at /var/lib/octra/data/wallet.json. Back that wallet up privately. First start downloads the official snapshot; the keys archive alone is about 172 GB, so keep substantial free disk. A 16 GB Raspberry Pi 5 can still run the observer after sync, but snapshot install is disk-heavy and was not verified on that device in this release. No wallet keys are bundled in the image.
 dependencies: []
 path: ""
 defaultUsername: ""

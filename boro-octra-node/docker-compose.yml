@@ -18,4 +18,5 @@ services:
     environment:
       NODE_ROLE: observer
       NODE_NAME: umbrel-octra-node
-      OCTRA_DATA_DIR: /var/lib/octra/devnet
+      OCTRA_DATA_DIR: /var/lib/octra/data
+      OCTRA_API_PORT: 8081
