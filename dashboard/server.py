@@ -8,7 +8,25 @@ import sys
 
 PORT = 8080
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
-DAEMON_RPC = "http://127.0.0.1:8081"
+DAEMON_RPC = "http://127.0.0.1:%s" % os.environ.get("OCTRA_API_PORT", "8081")
+STATUS_FILE = os.environ.get("OCTRA_STATUS_FILE", "/var/lib/octra/umbrel-status.json")
+
+def read_local_status():
+    try:
+        with open(STATUS_FILE, "r", encoding="utf-8") as handle:
+            return json.load(handle)
+    except Exception:
+        return {}
+
+def query_daemon():
+    last_error = None
+    for path in ("/status", "/"):
+        try:
+            with urllib.request.urlopen(f"{DAEMON_RPC}{path}", timeout=1) as resp:
+                return json.loads(resp.read().decode("utf-8")), None
+        except Exception as exc:
+            last_error = exc
+    return None, last_error
 
 class OctraDashboardHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -28,27 +46,32 @@ class OctraDashboardHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", "*")
             self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
             self.end_headers()
-            
+
+            local = read_local_status()
             node_status = {
-                "status": "online",
+                "status": local.get("status", "online"),
+                "detail": local.get("detail", ""),
                 "role": os.environ.get("NODE_ROLE", "observer"),
                 "node_name": os.environ.get("NODE_NAME", "umbrel-octra-node"),
-                "network": "Octra Devnet",
+                "network": "Octra Mainnet",
+                "chain_id": "octra-mainnet",
                 "p2p_port": 9000,
                 "consensus_port": 19000,
-                "api_port": 8081,
-                "data_dir": os.environ.get("OCTRA_DATA_DIR", "/var/lib/octra/devnet")
+                "api_port": int(os.environ.get("OCTRA_API_PORT", "8081")),
+                "data_dir": os.environ.get("OCTRA_DATA_DIR", "/var/lib/octra/data"),
             }
-            
-            # Query local Octra daemon RPC
-            try:
-                with urllib.request.urlopen(f"{DAEMON_RPC}/", timeout=1) as resp:
-                    daemon_data = json.loads(resp.read().decode("utf-8"))
-                    node_status.update(daemon_data)
-                    node_status["status"] = daemon_data.get("status", "running")
-            except Exception as e:
-                node_status["status"] = "connecting"
-                node_status["error"] = str(e)
+            if local:
+                node_status.update({k: v for k, v in local.items() if k not in ("status",)})
+                node_status["bootstrap_status"] = local.get("status")
+
+            daemon_data, error = query_daemon()
+            if daemon_data is not None:
+                node_status.update(daemon_data)
+                node_status["status"] = daemon_data.get("status", "running")
+            else:
+                node_status["status"] = local.get("status", "connecting")
+                if error is not None:
+                    node_status["error"] = str(error)
 
             self.wfile.write(json.dumps(node_status).encode("utf-8"))
             return
